@@ -1,6 +1,6 @@
 # Bridge challenge backend connectors
 
-This application must retrieve and aggregate accounts and transactions data as described below :
+This application must retrieve and aggregate accounts and transactions data as described below:
 
 ```json
 [
@@ -28,7 +28,14 @@ This application must retrieve and aggregate accounts and transactions data as d
 ]
 ```
 
+Be careful there might be duplicated transactions.
+
 ---
+
+## Requirements
+
+Node.js 24 or newer is required.
+Npm 11 or newer is required.
 
 ## Installing
 
@@ -58,6 +65,8 @@ npm run watch
 npm start
 ```
 
+The local server run on port 3000.
+
 ## Tests
 
 ```
@@ -66,54 +75,129 @@ npm run test
 
 ---
 
-## Swagger
+## Infos
 
-Here is the server swagger : https://dsague.fr/swaggerui/
-
-This server will simulate a bank API.
-
----
+| Credentials      | Value          |
+|------------------|:---------------|
+| **login**        | BankinUser     |
+| **password**     | 12345678       |
+| **clientId**     | BankinClientId |
+| **clientSecret** | secret         |
 
 ## Endpoints
 
-- [Health](#Health)
+- [Login](#Login)
+- [Token](#Token)
 - [Accounts](#Accounts)
 - [Transactions](#Transactions)
 
 ---
 
-## Health
+### Login
 
-Get API health.
+Used to get a Refresh Token for a registered User.
 
-**URL** : `https://dsague.fr/health`
+**URL** : `/login`
 
-**Method** : `GET`
+**Method** : `POST`
+
+**Auth required** : Authorization Basic credentials is composed of APP client_id and client_secret base 64 encoded
+
+**Headers** : `Content-Type: application/json`
+
+**Data constraints**
+
+```json
+{
+  "user": "[valid login]",
+  "password": "[password in plain text]"
+}
+```
 
 #### Success Response
 
+A token you need to refresh in order to get a working access token.
+
 **Code** : `200 OK`
 
-**Content**
+**Content example**
 
+```json
+{
+  "refresh_token": "93144b288eb1fdccbe46d6fc0f241a51766ecd3d"
+}
 ```
-ok
-```
+
+#### Error Response
+
+**Condition** : Something get wrong with the request.
+
+**Code** : `400 BAD REQUEST`
+
+**Condition** : If 'login' and 'password' combination is wrong.
+
+**Code** : `401 UNAUTHORIZED`
+
 
 ---
 
-## Accounts
+### Token
+
+Used to get an Access Token from a Refresh Token.
+
+**URL** : `/token`
+
+**Method** : `POST`
+
+**Auth required** : No
+
+**Headers** : `Content-Type: application/json`
+
+**Data constraints**
+
+```json
+{
+  "grant_type": "refresh_token",
+  "refresh_token": "to-be-replaced"
+}
+```
+
+#### Success Response
+
+A token to access accounts endpoints.
+
+**Code** : `200 OK`
+
+**Content example**
+
+```json
+{
+  "access_token": "93144b288eb1fdccbe46d6fc0f241a51766ecd3d"
+}
+```
+
+#### Error Response
+
+**Condition** : Something get wrong with the request.
+
+**Code** : `400 BAD REQUEST`
+
+**Condition** : If your refresh token is wrong.
+
+**Code** : `401 UNAUTHORIZED`
+
+
+---
+
+### Accounts
 
 Get all user's accounts.
 
-**URL** : `https://dsague.fr/accounts`
+**URL** : `/accounts`
 
 **Method** : `GET`
 
-**Headers** :
-
-- `Content-Type: application/json`
-- `x-api-key: {api-key}`
+**Auth required** : Authorization header with Bearer token
 
 #### Success Response
 
@@ -123,40 +207,34 @@ Get all user's accounts.
 
 ```json
 {
-  "accounts": [
+  "account": [
     {
       "acc_number": "000000001",
       "amount": "3000",
       "currency": "EUR"
     }
   ],
-  "links": {
-    "self": "/accounts?page=1",
-    "next": "/accounts?page=2"
-  }
+  "link": null
 }
 ```
 
 #### Error Response
 
-**Condition** : If API key is missing or wrong.
+**Condition** : If access token is wrong.
 
 **Code** : `401 UNAUTHORIZED`
 
 ---
 
-## Transactions
+### Transactions
 
 Get an account's transactions, by account number
 
-**URL** : `https://dsague.fr/accounts/<acc_number>/transactions`
+**URL** : `/accounts/<acc_number>/transactions`
 
 **Method** : `GET`
 
-**Headers** :
-
-- `Content-Type: application/json`
-- `x-api-key: {api-key}`
+**Auth required** : Bearer token
 
 #### Success Response
 
@@ -175,22 +253,19 @@ Get an account's transactions, by account number
       "currency": "EUR"
     }
   ],
-  "links": {
-    "self": "/accounts/0000001/transactions?page=1",
-    "next": "/accounts/0000001/transactions?page=2"
-  }
+  "link": null
 }
 ```
 
 _Sign references_
 
 | Sign label | Meaning            |
-| ---------- | ------------------ |
+|------------|--------------------|
 | DBT        | Debit transaction  |
 | CDT        | Credit transaction |
 
 #### Error Response
 
-**Condition** : If API key is missing or wrong.
+**Condition** : If access token is wrong.
 
 **Code** : `401 UNAUTHORIZED`
