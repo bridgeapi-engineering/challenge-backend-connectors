@@ -1,5 +1,9 @@
 # Bridge challenge backend connectors
 
+You are an authorized app between banks and users (client of banks), you goal is to login as user using your application credentials (client id and secret, see below).
+
+The bank API (mock) exposes accounts and transactions authenticated endpoints scoped by user.
+
 This application must retrieve and aggregate accounts and transactions data as described below:
 
 ```json
@@ -28,7 +32,7 @@ This application must retrieve and aggregate accounts and transactions data as d
 ]
 ```
 
-Be careful there might be duplicated transactions.
+Be careful there might be duplicated transactions in the bank API responses (mock), you have to remove the duplication.
 
 ---
 
@@ -43,29 +47,19 @@ Npm 11 or newer is required.
 npm install
 ```
 
----
-
-## Building
+## Start the mock server (bank API)
 
 ```
-npm run build
-```
-
-Or you can use :
-
-```
-npm run watch
-```
-
----
-
-## Starting
-
-```
-npm start
+npm run start-server
 ```
 
 The local server run on port 3000.
+
+## Run the script
+
+```
+npm run start
+```
 
 ## Tests
 
@@ -73,16 +67,20 @@ The local server run on port 3000.
 npm run test
 ```
 
----
+## Typecheck
+
+```
+npm run typecheck
+```
 
 ## Infos
 
-| Credentials      | Value          |
-|------------------|:---------------|
-| **login**        | BankinUser     |
-| **password**     | 12345678       |
-| **clientId**     | BankinClientId |
-| **clientSecret** | secret         |
+| Credentials      | Value          | Owner <-> authentifier |
+|------------------|----------------|------------------------|
+| **login**        | BankinUser     | user <-> bank          |
+| **password**     | 12345678       | user <-> bank          |
+| **clientId**     | BankinClientId | app <-> bank           |
+| **clientSecret** | secret         | app <-> bank           |
 
 ## Endpoints
 

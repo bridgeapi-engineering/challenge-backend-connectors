@@ -1,5 +1,3 @@
-const main = () => {
-  console.log('Hello world');
-};
-
-main();
+(async () => {
+  console.log("Hello world");
+})();

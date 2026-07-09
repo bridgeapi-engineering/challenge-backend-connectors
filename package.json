@@ -7,10 +7,9 @@
   "license": "ISC",
   "scripts": {
     "start-server": "node server/server.js",
-    "start": "node dist/index.js",
-    "build": "rm -Rf ./dist && tsc",
-    "watch": "tsc -w",
-    "test": "jest"
+    "start": "node --experimental-strip-types --watch src/index.ts",
+    "test": "jest",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "express": "^5.2.1"
